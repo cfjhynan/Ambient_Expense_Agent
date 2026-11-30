@@ -1,0 +1,5 @@
+{
+  "amount": 125.00,
+  "submitter": "broken@company.com",
+  "category": "travel",
+  "description": "Missing closing brace and trailing comma",
