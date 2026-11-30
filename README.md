@@ -33,32 +33,35 @@ flowchart TD
 ## Project Structure
 
 ```text
-ambient-expense-agent-project/
+Ambient_Expense_Agent/
+├── app/                           # Ambient HTTP / A2A serving & local file-trigger layer
+│   ├── app_utils/                 # A2A routes & shared session/artifact services
+│   ├── fast_api_app.py            # FastAPI Pub/Sub trigger/resume server on port 8080
+│   ├── inbox_watcher.py           # Watchdog script: inbox/*.json & *.pdf → /pubsub/trigger
+│   └── pdf_extractor.py           # Offline pypdf text extraction & expense-field parser
 ├── expense_agent/                 # Core ADK 2.0 graph workflow
 │   ├── agent.py                   # Workflow nodes, conditional edges, root_agent, App
 │   ├── audit.py                   # Thread-safe append-only JSONL audit ledger (outcomes.jsonl)
 │   ├── config.py                  # Threshold ($100), per-category caps & model (gemini-4-neon)
 │   ├── models.py                  # Typed Pydantic schemas (ExpenseReport, RiskAssessment, etc.)
 │   └── security.py                # PII scrubber & prompt-injection detector
-├── app/                           # Ambient HTTP / A2A serving & local file-trigger layer
-│   ├── fast_api_app.py            # FastAPI Pub/Sub trigger/resume server on port 8080
-│   ├── inbox_watcher.py           # Watchdog script: inbox/*.json & *.pdf → /pubsub/trigger
-│   ├── pdf_extractor.py           # Offline pypdf text extraction & expense-field parser
-│   └── app_utils/                 # A2A routes & shared session/artifact services
 ├── samples/                       # 9 ready-to-drop sample files (6 JSON + 3 PDF receipts)
-├── inbox/                         # Watched drop folder (archives to processed/ or failed/)
 ├── tests/
 │   ├── eval/                      # Eval config (custom_response_quality + pii_no_leak) & datasets
 │   │   └── datasets/              # basic-dataset.json (5 cases) + holdout-dataset.json (5 cases)
 │   ├── integration/               # Streaming, FastAPI SSE & A2A end-to-end tests
 │   └── unit/                      # 36 deterministic unit tests (workflow, Pub/Sub, watcher, PDF, audit)
-├── artifacts/                     # Generated eval traces & HTML/JSON grade reports
-├── agents-cli-manifest.yaml       # CLI project manifest (targets expense_agent/)
+├── .env.example                   # Environment template (copy to .env and set GEMINI_API_KEY)
 ├── Dockerfile                     # Container build for FastAPI/A2A serving
 ├── GEMINI.md                      # AI-assisted development guide
 ├── Makefile                       # Shortcuts for serve, watch, playground, test, eval, and lint
-└── pyproject.toml                 # Dependencies & tooling config
+├── README.md                      # Project documentation
+├── agents-cli-manifest.yaml       # CLI project manifest (targets expense_agent/)
+├── pyproject.toml                 # Dependencies & tooling config
+└── uv.lock                        # Reproducible dependency lockfile
 ```
+
+*(Local runtime outputs — `inbox/`, `artifacts/`, `expense_agent/.adk/`, and `outcomes.jsonl` — are created automatically on first run and excluded via `.gitignore`.)*
 
 ---
 
